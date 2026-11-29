@@ -11,7 +11,7 @@ description: Portless runs your dev server behind a stable named .localhost URL,
 
 I often run several AI agents on the same project, each in its own Git worktree. My workflow has a verification step where the agent starts the dev server and checks its own changes. With multiple agents doing this at once, they all fight for the same port. One gets `3000`, the next gets "port already in use", and the verification breaks or lands on the wrong app.
 
-That's where Portless comes in.
+That's where [Portless](https://portless.sh/) comes in.
 
 ## How it works
 
