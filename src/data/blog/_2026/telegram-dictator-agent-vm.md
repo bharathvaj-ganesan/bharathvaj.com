@@ -1,5 +1,5 @@
 ---
-title: "Dictator Is Telegram's Grokbot Moment"
+title: "Is Dictator Telegram's Grokbot Moment?"
 pubDatetime: 2026-12-02T00:00:00Z
 type: til
 tags:
