@@ -223,23 +223,30 @@ const nextPost =
   /** Attaches copy buttons to code blocks in the document,
    * allowing users to copy code easily. */
   function attachCopyButtons() {
-    const copyButtonLabel = "Copy";
+    const svgAttrs =
+      'width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    const copyIcon = `<svg ${svgAttrs}><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const checkIcon = `<svg ${svgAttrs}><path d="M20 6 9 17l-5-5"/></svg>`;
     const codeBlocks = Array.from(document.querySelectorAll("pre"));
 
     for (const codeBlock of codeBlocks) {
       const wrapper = document.createElement("div");
-      wrapper.style.position = "relative";
+      wrapper.className = "group relative";
 
       const copyButton = document.createElement("button");
+      copyButton.type = "button";
       copyButton.className =
-        "copy-code absolute right-3 -top-3 bg-paper-3 px-2 py-1 text-xs leading-4 text-foreground font-medium";
-      copyButton.innerHTML = copyButtonLabel;
+        "copy-code absolute right-2 top-2 rounded p-1.5 text-muted opacity-40 transition-opacity hover:text-ink hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100";
+      copyButton.setAttribute("aria-label", "Copy code");
+      copyButton.title = "Copy";
+      copyButton.innerHTML = copyIcon;
       codeBlock.setAttribute("tabindex", "0");
-      codeBlock.appendChild(copyButton);
 
-      // wrap codebock with relative parent element
+      // wrap codebock with relative parent element; the button sits on the
+      // wrapper so it stays put when the code scrolls sideways
       codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
       wrapper.appendChild(codeBlock);
+      wrapper.appendChild(copyButton);
 
       copyButton.addEventListener("click", async () => {
         await copyCode(codeBlock, copyButton);
@@ -253,11 +260,13 @@ const nextPost =
       await navigator.clipboard.writeText(text ?? "");
 
       // visual feedback that task is completed
-      button.innerText = "Copied";
+      button.innerHTML = checkIcon;
+      button.setAttribute("aria-label", "Copied");
 
       setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
+        button.innerHTML = copyIcon;
+        button.setAttribute("aria-label", "Copy code");
+      }, 1200);
     }
   }
   attachCopyButtons();
