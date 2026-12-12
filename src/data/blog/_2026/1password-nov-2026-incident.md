@@ -4,6 +4,7 @@ pubDatetime: 2026-11-28T00:00:00Z
 type: til
 tags:
   - security
+  - security-incident
   - supply-chain
 description: A compromised employee GitHub account let an attacker push code to 1Password's backend, but vaults were not affected.
 ---

@@ -4,6 +4,7 @@ pubDatetime: 2026-12-04T00:00:00Z
 type: til
 tags:
   - security
+  - security-incident
   - ai
 description: An autonomous AI agent attacked Perplexity for two weeks and got nothing. Another AI agent caught it. What each bot did, and what I took from it.
 ---
