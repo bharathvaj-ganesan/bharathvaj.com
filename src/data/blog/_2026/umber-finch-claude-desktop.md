@@ -34,7 +34,9 @@ Addy Osmani, who works on Claude Code, [replied on X](https://x.com/addyosmani/s
 
 ## What to do
 
-Update Claude Desktop, because older builds can still have the file. If you'd rather not think about it, use Claude in the browser, which can't read your machine ID.
+**Upgrade to the latest version of Claude Desktop.** Older builds can still have the file.
+
+If you'd rather not think about it, use Claude in the browser, which can't read your machine ID.
 
 ## My take
 
