@@ -11,6 +11,8 @@ description: Claude Desktop shipped with an encrypted module that could fingerpr
 
 Claude Desktop had a hidden, encrypted module called Umber Finch that could fingerprint your computer after you signed in. Anthropic says it was a test and it's now turned off. I came across it through [Ashik's TIL](https://aiengineerguide.com/til/anthropic-secret-fraud-detection-umber-finch/).
 
+<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/dTZuvkFCDME" title="Umber Finch in Claude Desktop, by AICodeKing" style="width:100%;height:auto;aspect-ratio:16/9;border:0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
 This was in Claude **Desktop**. The developers who looked didn't find it in the Claude Code versions they checked.
 
 ## How it worked
