@@ -11,15 +11,13 @@ description: Claude Desktop shipped with an encrypted module that could fingerpr
 
 Claude Desktop had a hidden, encrypted module called Umber Finch that could fingerprint your computer after you signed in. Anthropic says it was a test and it's now turned off. Update the app anyway, because older builds can still have the file.
 
-I came across it through [Ashik's TIL](https://aiengineerguide.com/til/anthropic-secret-fraud-detection-umber-finch/), and this video covers the whole story well:
+I came across it through [Ashik's TIL](https://aiengineerguide.com/til/anthropic-secret-fraud-detection-umber-finch/).
 
-<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/dTZuvkFCDME" title="AICodeKing's video on Umber Finch" style="width:100%;height:auto;aspect-ratio:16/9;border:0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-
-The video's title says Claude Code, but this was in Claude **Desktop**. The developers who looked didn't find it in the Claude Code versions they checked.
+This was in Claude **Desktop**, not Claude Code. The developers who looked didn't find it in the Claude Code versions they checked.
 
 ## How it was found
 
-According to the video, a developer on a paid plan got banned in the middle of a debugging session. The appeal failed, and a second account lasted three days. So they took the app apart, and [published what they found](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md) (it's in Chinese).
+A developer on a paid plan got banned in the middle of a debugging session. The appeal failed, and a second account lasted three days. So they took the app apart, and [published what they found](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md) (it's in Chinese).
 
 ## How it worked
 
@@ -58,7 +56,7 @@ That leaves out how many accounts were in the test, what was kept, and for how l
 
 ## What to do
 
-- **Update Claude Desktop.** The video's author checked Anthropic's Linux builds. The file was there in the December 24 one and gone from the two released on December 28.
+- **Update Claude Desktop.** In the Linux builds, the file was reportedly there on December 24 and gone from the two released on December 28.
 - **Use Claude in the browser** if you'd rather not think about it. A website can't read your machine ID.
 - **Skip the plugins that promise to fake the answers.** You'd be giving a stranger deep access to your machine.
 
