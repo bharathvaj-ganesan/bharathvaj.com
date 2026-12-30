@@ -6,6 +6,7 @@ import Footer from "@/components/Footer.astro";
 import Socials from "@/components/Socials.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import Card from "@/components/Card.astro";
+import Projects from "@/components/Projects.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import { SITE } from "@/config";
 import { SOCIALS } from "@/constants";
@@ -68,6 +69,8 @@ const latestPosts = sortedPosts
           </section>
         )
       }
+
+      <Projects />
     </div>
 
     <section id="bio" class="border-t border-border">
