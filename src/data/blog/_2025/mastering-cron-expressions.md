@@ -66,6 +66,6 @@ A CRON expression is a string with **5 space-separated fields** (sometimes 6 or 
 
 ### 🔹 Tips & Tools
 
-- **Always test** your expressions using tools like [crontab.guru](https://crontab.guru) or [Cronhub](https://cronhub.io).
+- **Always test** your expressions using tools like [crontab.guru](https://crontab.guru) or [WatchCron's cron validator](https://watchcron.com/tools/cron-expression-validator).
 
 - This format changes based on the system. For example, the Quartz CRON scheduler has a slightly different format to support extra capabilities, such as seconds and nth recursive patterns, like the 3rd Friday of the month. Similarly AWS Cloudwatch has different one. 
