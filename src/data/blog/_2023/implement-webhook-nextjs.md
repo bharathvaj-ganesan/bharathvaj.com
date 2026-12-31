@@ -13,7 +13,7 @@ tags:
 
 [Webhooks](https://en.wikipedia.org/wiki/Webhook) are a powerful tool that allow your SAAS application to send real-time updates to other applications. In this blog post, we'll walk through the process of adding webhook support to your next app.
 
-<img src="https://res.cloudinary.com/dpxhm3lg3/image/upload/v1673787030/webhook_bthkyu.png" />
+<img alt="Diagram: your app sends a webhook HTTP request to a third-party app" src="https://res.cloudinary.com/dpxhm3lg3/image/upload/v1673787030/webhook_bthkyu.png" />
 
 A webhook is just an HTTP request to another server that gets automatically sent whenever some data in your app changes. There could be more than one webhook configured by your users.
 
@@ -36,7 +36,7 @@ We'll not be getting into the details of creating NextJS application from scratc
 
 The simplified webhook architecture will looks something this:
 
-<img src="https://res.cloudinary.com/dpxhm3lg3/image/upload/v1673790923/webhook-arch_yba55r.png" />
+<img alt="Diagram: your app sends events to a Quirrel message queue, which invokes a webhook job that calls third-party apps" src="https://res.cloudinary.com/dpxhm3lg3/image/upload/v1673790923/webhook-arch_yba55r.png" />
 
 Let's assume we have a webhook setting page like shown below where the user can configure their webhooks. We will be also having a table called `webhooks` where we will be saving all the webhooks configured. User can control the events for which they are subscribing for to reduce the noise.
 

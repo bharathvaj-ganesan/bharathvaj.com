@@ -3,7 +3,20 @@ import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
+import { readFileSync } from "node:fs";
 import { SITE } from "./src/config";
+
+// The sitemap is written after the pages, so the built HTML can say which
+// pages are hidden from search engines and when each post last changed.
+const builtPage = (url: string) =>
+  readFileSync(
+    new URL(`./dist${new URL(url).pathname}index.html`, import.meta.url),
+    "utf8"
+  );
+const metaTime = (html: string, name: string) =>
+  html.match(
+    new RegExp(`property="article:${name}_time" content="([^"]+)"`)
+  )?.[1];
 
 // https://astro.build/config
 export default defineConfig({
@@ -13,7 +26,14 @@ export default defineConfig({
     sitemap({
       filter: page =>
         !page.endsWith("/search/") &&
-        (SITE.showArchives || !page.endsWith("/archives/")),
+        (SITE.showArchives || !page.endsWith("/archives/")) &&
+        !builtPage(page).includes('name="robots" content="noindex'),
+      serialize: item => {
+        const html = builtPage(item.url);
+        const lastmod =
+          metaTime(html, "modified") ?? metaTime(html, "published");
+        return lastmod ? { ...item, lastmod } : item;
+      },
     }),
   ],
   markdown: {

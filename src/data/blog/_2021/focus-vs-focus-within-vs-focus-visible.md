@@ -63,7 +63,7 @@ This selector is mostly useful to provide a different focus indicator based on t
 
 For instance, let's say you have `<a>` tag, you want to remove the focus outline when user focuses it via mouse but want to have retain an outline that goes in with the site theme when user focuses via keyboard.
 
-<img width="100%" src="https://i1.wp.com/css-tricks.com/wp-content/uploads/2019/01/unwanted-outline.png?ssl=1" >
+<img alt="Next Image link with the browser's default blue focus outline" width="100%" src="https://i1.wp.com/css-tricks.com/wp-content/uploads/2019/01/unwanted-outline.png?ssl=1" >
 
 ```css
 .next-image-button:focus {
@@ -74,14 +74,14 @@ For instance, let's say you have `<a>` tag, you want to remove the focus outline
 }
 ```
 
-<img width="100%" src="https://i1.wp.com/css-tricks.com/wp-content/uploads/2019/01/focus-visible-outline.png?ssl=1" >
+<img alt="Next Image link with a focus outline that matches the site's colours" width="100%" src="https://i1.wp.com/css-tricks.com/wp-content/uploads/2019/01/focus-visible-outline.png?ssl=1" >
 
 So, when we use mouse there won't be any visual outline but with keyboard, there will be a nice visual focus indication that goes along with the site theme.
 
 These CSS pseudo-classes will definitely improve site accessibility when used correctly.
 
 <div style="text-align:center">
-<img width="240px"  height="240px" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif"></div>
+<img alt="Cat typing on a laptop" width="240px"  height="240px" src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif"></div>
 <p>Happy Hacking!!!</p>
 </div>
 

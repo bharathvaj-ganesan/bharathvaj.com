@@ -61,5 +61,5 @@ That last one matters most. Say you screen a million events and 1,000 are bad. A
 - **Use it as a filter, not a judge.** Let it pick what a person or a stronger model looks at next.
 - **Ask more than one question.** In Perplexity's testing, a cookie-stealing trace scored 0.0016 on a question about tunnels and 0.9997 on one about a compromised machine. A narrow question only finds what it asks about.
 - **Test it on your own logs.** Set thresholds from labeled examples, and pin the model version, because a new version can score the same log differently.
-- **Agents need this kind of check.** [An AI agent attacked Perplexity for two weeks](/til/perplexity-agent-vs-agent), and no person can read logs at that speed. A cheap first pass over everything makes sense.
+- **Agents need this kind of check.** [An AI agent attacked Perplexity for two weeks](/til/perplexity-agent-vs-agent/), and no person can read logs at that speed. A cheap first pass over everything makes sense.
 - **Check what you send.** Logs and agent sessions can contain secrets and customer data, and this is a hosted API. Redact first.

@@ -14,7 +14,7 @@ Recently at work, encountered this interesting error on Sentry logs and there we
 When Googled, landed on [a StackOverflow Q&A](https://stackoverflow.com/questions/69261499/what-is-instantsearchsdkjsbridgeclearhighlight) which was the only post available regarding this issue.
 
 <div style="text-align:center">
- <img src="https://media1.giphy.com/media/WsNbxuFkLi3IuGI9NU/giphy.gif" width="320" />
+ <img alt="Man in a suit rubbing his forehead in frustration" src="https://media1.giphy.com/media/WsNbxuFkLi3IuGI9NU/giphy.gif" width="320" />
 </div>
 
 After going through all the answers and comments in Q&A, the issue seems to occur only on Edge on iOS mobile. This is a harmless cross-browser issue that we can ignore in Sentry.
@@ -26,7 +26,7 @@ So for me, it is one less issue to worry about, I assume the same for you.
 
 
 <div style="text-align:center">
- <img src="https://media1.giphy.com/media/l2JdVRfJozpjq70SA/giphy.gif" width="320" />
+ <img alt="Bart and Lisa Simpson cheering, with the caption &quot;Yea!&quot;" src="https://media1.giphy.com/media/l2JdVRfJozpjq70SA/giphy.gif" width="320" />
 </div>
 
 Happy Hacking!!!

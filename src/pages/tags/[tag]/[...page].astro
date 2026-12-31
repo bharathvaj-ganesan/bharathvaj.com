@@ -35,6 +35,7 @@ const pageLabel = page.currentPage > 1 ? ` - Page ${page.currentPage}` : "";
 <Layout
   title={`${tagName} Articles${pageLabel} | ${SITE.title}`}
   description={`Read Bharathvaj Ganesan's articles about ${tagName}${pageLabel.toLowerCase()}.`}
+  noindex={page.total < SITE.minPostsToIndexTag}
 >
   <Header />
   <Main

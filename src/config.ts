@@ -2,11 +2,12 @@ export const SITE = {
   website: "https://bharathvaj.com/", // replace this with your deployed domain
   author: "Bharathvaj Ganesan",
   profile: "https://bharathvaj.com/",
-  desc: "A personal blog sharing insights, updates, and perspectives on tech, software engineering, and everything in between — straight from the desk of a curious builder.",
+  desc: "Bharathvaj Ganesan leads AI Engineering at Chargebee and writes about AI agents, security, JavaScript and building software.",
   title: "Bharathvaj Ganesan",
   lightAndDarkMode: true,
   postPerIndex: 8,
   postPerPage: 4,
+  minPostsToIndexTag: 3, // tag pages with fewer posts are hidden from search engines
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
   showArchives: true,
   showBackButton: true, // show back button in post detail

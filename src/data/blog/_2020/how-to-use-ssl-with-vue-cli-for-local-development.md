@@ -84,7 +84,7 @@ We are almost at the end of the process. Let's restart the server again. Voila, 
 
 ![Vue Default](/media/vue-default-https.jpg)
 
-<img src="https://media.giphy.com/media/JqDeI2yjpSRgdh35oe/giphy.gif" />
+<img alt="Woman smiling and waving her hands in excitement" src="https://media.giphy.com/media/JqDeI2yjpSRgdh35oe/giphy.gif" />
 
 Happy solving!
 

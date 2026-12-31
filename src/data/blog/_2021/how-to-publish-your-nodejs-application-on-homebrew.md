@@ -74,7 +74,7 @@ Open your project’s GitHub page, navigate to the **Releases section** and then
 Insert a tag version, such as 0.0.1, a title, and then drag the previously created archive ( in my case getfilesize.tar.gz ) into the upload section. You should have something like this:
 
 <div style="text-align:center">
-  <img src="https://i.imgur.com/VeZ4sjl.png" width="600" />
+  <img alt="GitHub release form with the getfilesize.tar.gz archive attached" src="https://i.imgur.com/VeZ4sjl.png" width="600" />
 </div>
 
 
@@ -88,7 +88,7 @@ https://github.com/bharathvaj-ganesan/getfilesize-cli/releases/download/v1.0.1/g
 
 
 <div style="text-align:center">
-  <img src="https://i.imgur.com/HMvAvNX.png" width="600" />
+  <img alt="Published GitHub release v1.0.1 with getfilesize.tar.gz in its assets" src="https://i.imgur.com/HMvAvNX.png" width="600" />
 </div>
 
 Save it somewhere, we will need it later.

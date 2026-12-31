@@ -20,7 +20,7 @@ We have many developers working on this repository and on average 15+ PRs are ra
 This reduces the velocity of the developers at the same increases billing costs unnecessarily.
 
 <div style="text-align:center">
-  <img src="https://i.imgur.com/NPeTwup.png" width="600" />
+  <img alt="GitHub Actions log showing the test step taking 14 minutes 24 seconds" src="https://i.imgur.com/NPeTwup.png" width="600" />
 </div>
 
 In the above image, you can see we also have Jest Cache enabled. Though this reduces the time considerably still it is not enough.
@@ -32,21 +32,21 @@ Asked my buddy Google and tried a couple of solutions suggested. Nothing worked!
 Started verifying whether the optimization configurations provided by jest out of the box are working as expected one by one. Surprisingly one setting [**maxWorkers**](https://jestjs.io/docs/cli#--maxworkersnumstring) was not working as mentioned in the CI environment. As per the docs, jest will utilize all the available cores in CI env. GH Action provides 2 cores Linux machines and Jest was consuming only one!!!.
 
 <div style="text-align:center">
- <img src="https://media1.giphy.com/media/jOyc4EahGNPb3FoNuk/giphy.gif" width="420" />
+ <img alt="Two men outdoors with the caption &quot;We've got you&quot;" src="https://media1.giphy.com/media/jOyc4EahGNPb3FoNuk/giphy.gif" width="420" />
 </div>
 
 
 When we explicitly passed the value as 2 `--maxWorkers=2`, the time got reduced by **~6mins**.
 
 <div style="text-align:center">
-  <img src="https://i.imgur.com/IxNK8TR.png" width="600" />
+  <img alt="GitHub Actions log showing the test step taking 8 minutes" src="https://i.imgur.com/IxNK8TR.png" width="600" />
 </div>
 
 
 Yeah! I know it is time-consuming to verify, but is really worth it since it is now 6 mins less wait for every developer working on this project for every PR push. Just do the Math!!!
 
 <div style="text-align:center">
-<img src="https://media2.giphy.com/media/QXPmPdudTz4So2P4OQ/giphy.gif" style="max-width: 400px;" />
+<img alt="Man in a cap and tie-dye shirt reacting with delight" src="https://media2.giphy.com/media/QXPmPdudTz4So2P4OQ/giphy.gif" style="max-width: 400px;" />
 </div>
 
 Happy Hacking!

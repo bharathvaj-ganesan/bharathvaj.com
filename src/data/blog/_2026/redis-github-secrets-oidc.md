@@ -11,7 +11,7 @@ tags:
 description: Redis was hit by the same trick as HashiCorp, nine days later. Repo secrets can't be limited to a branch, so move your cloud keys to OIDC.
 ---
 
-If your GitHub secrets hold a long-lived cloud key, anyone who can push a branch can probably steal it. It happened to [HashiCorp](/posts/hcp-terraform-breach-takeaways) on Dec 5. Nine days later, it was Redis.
+If your GitHub secrets hold a long-lived cloud key, anyone who can push a branch can probably steal it. It happened to [HashiCorp](/posts/hcp-terraform-breach-takeaways/) on Dec 5. Nine days later, it was Redis.
 
 ## What happened
 
@@ -34,7 +34,7 @@ GitHub put branch-scoped secrets on its [2026 security roadmap](https://github.b
 
 With OIDC there is no stored key. The workflow asks GitHub for a signed token that says which repo and branch it's running from, and your cloud swaps it for credentials that expire. You write the branch rule in the cloud, where a pushed workflow can't change it.
 
-I've written up [how to create the AWS role](/posts/create-iam-role-with-github-web-identity-provider). For its trust policy, use this condition so only `main` gets in:
+I've written up [how to create the AWS role](/posts/create-iam-role-with-github-web-identity-provider/). For its trust policy, use this condition so only `main` gets in:
 
 ```json
 "Condition": {

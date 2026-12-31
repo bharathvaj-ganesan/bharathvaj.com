@@ -9,7 +9,7 @@ tags:
 description: How Portless stops two processes from overwriting each other's changes to a shared JSON file, using nothing but mkdir.
 ---
 
-While reading the [Portless](/til/portless-local-dev) source, I found a folder called `routes.lock` sitting next to `routes.json` in `~/.portless`. It turns out to be a lock, and the trick behind it is simpler than I expected.
+While reading the [Portless](/til/portless-local-dev/) source, I found a folder called `routes.lock` sitting next to `routes.json` in `~/.portless`. It turns out to be a lock, and the trick behind it is simpler than I expected.
 
 ## The problem
 

@@ -109,7 +109,7 @@ You can now open the URL displayed to visit your app in the browser. In this cas
 
 
 <div style="text-align:center">
-  <img src="https://i.imgur.com/DU01P76.png" width="600" />
+  <img alt="Default Next.js 13 starter page running in the browser" src="https://i.imgur.com/DU01P76.png" width="600" />
 </div>
 
 

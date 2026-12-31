@@ -39,7 +39,7 @@ It also only ever says "code". Neither the post nor [Alphabet's SEC filing](http
 
 ## It's not just these two
 
-Remember [1Password in November](/posts/1password-incident-rca)? That one started with a fake recruiter on LinkedIn and a coding challenge. The developer ran it on their personal laptop, and it ended with malicious code in production.
+Remember [1Password in November](/posts/1password-incident-rca/)? That one started with a fake recruiter on LinkedIn and a coding challenge. The developer ran it on their personal laptop, and it ended with malicious code in production.
 
 None of this is new. People have been getting conned out of passwords forever. But look at who got hit: a password manager company and a huge business software company. They have security teams, and it still worked.
 

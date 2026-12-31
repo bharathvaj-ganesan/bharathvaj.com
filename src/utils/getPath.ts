@@ -6,7 +6,7 @@ import { slugifyStr } from "./slugify";
  * @param id - id of the blog post (aka slug)
  * @param filePath - the blog post full file location
  * @param includeBase - whether to include the section prefix in return value
- * @returns blog post path
+ * @returns blog post path, ending in "/" when it includes the section prefix
  */
 export function getPath(
   id: string,
@@ -29,9 +29,11 @@ export function getPath(
   const slug = blogId.length > 0 ? blogId.slice(-1) : blogId;
 
   // If not inside the sub-dir, simply return the file path
+  // The site serves pages at URLs ending in "/", so link there directly
+  const suffix = includeBase ? "/" : "";
   if (!pathSegments || pathSegments.length < 1) {
-    return [basePath, slug].join("/");
+    return [basePath, slug].join("/") + suffix;
   }
 
-  return [basePath, ...pathSegments, slug].join("/");
+  return [basePath, ...pathSegments, slug].join("/") + suffix;
 }

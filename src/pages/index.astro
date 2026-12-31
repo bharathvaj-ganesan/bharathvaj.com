@@ -20,19 +20,52 @@ const featuredPosts = sortedPosts.filter(
 const latestPosts = sortedPosts
   .filter(({ data }) => !data.featured)
   .slice(0, SITE.postPerIndex * 2);
+
+const personId = `${SITE.website}#person`;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: SITE.title,
+      url: SITE.website,
+      description: SITE.desc,
+      publisher: { "@id": personId },
+    },
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: SITE.author,
+      url: SITE.website,
+      jobTitle: "Senior Lead Software Engineer",
+      worksFor: {
+        "@type": "Organization",
+        name: "Chargebee",
+        url: "https://www.chargebee.com/",
+      },
+      sameAs: SOCIALS.map(({ href }) => href).filter(href =>
+        href.startsWith("https://")
+      ),
+    },
+  ],
+};
 ---
 
-<Layout>
+<Layout
+  title={`${SITE.title} | AI Engineering and Software`}
+  structuredData={structuredData}
+>
   <Header />
   <main id="main-content" data-layout="index">
     <section id="hero" class="frame pt-14 pb-14 text-center sm:pt-20 sm:pb-20">
       <h1 class="mx-auto text-display">Hey, I’m Bharath.</h1>
       <p class="mx-auto mt-5 max-w-[34ch] text-lead text-muted">
-        I lead AI Engineering at Chargebee and I write here about what I learn along the way.
+        I lead AI Engineering at Chargebee and I write here about what I learn
+        along the way.
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a href="/posts/" class="btn btn-primary">Read the posts</a>
-        <a href="/about" class="btn btn-secondary">About me</a>
+        <a href="/about/" class="btn btn-secondary">About me</a>
       </div>
     </section>
 
@@ -102,8 +135,8 @@ const latestPosts = sortedPosts
                 target="_blank"
                 class="link">Chargebee</a
               ></b
-            >, where I lead AI Engineering, building intelligent
-            Copilots, scalable AI workflows, and a robust AI platform.
+            >, where I lead AI Engineering, building intelligent Copilots,
+            scalable AI workflows, and a robust AI platform.
           </p>
           <div
             class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2 text-base"

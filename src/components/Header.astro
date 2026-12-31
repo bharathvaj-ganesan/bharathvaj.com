@@ -65,7 +65,7 @@ const navLink =
         >
           <li class="col-span-2">
             <a
-              href="/posts"
+              href="/posts/"
               class:list={[
                 navLink,
                 { "active-nav": isActive("/posts") || isActive("/til") },
@@ -76,7 +76,7 @@ const navLink =
           </li>
           <li class="col-span-2">
             <a
-              href="/projects"
+              href="/projects/"
               class:list={[navLink, { "active-nav": isActive("/projects") }]}
             >
               Projects
@@ -84,7 +84,7 @@ const navLink =
           </li>
           <li class="col-span-2">
             <a
-              href="/talks"
+              href="/talks/"
               class:list={[navLink, { "active-nav": isActive("/talks") }]}
             >
               Talks
@@ -92,7 +92,7 @@ const navLink =
           </li>
           <li class="col-span-2">
             <a
-              href="/tags"
+              href="/tags/"
               class:list={[navLink, { "active-nav": isActive("/tags") }]}
             >
               Tags
@@ -100,7 +100,7 @@ const navLink =
           </li>
           <li class="col-span-2">
             <a
-              href="/about"
+              href="/about/"
               class:list={[navLink, { "active-nav": isActive("/about") }]}
             >
               About
@@ -108,7 +108,7 @@ const navLink =
           </li>
           <li class="col-span-1 flex items-center justify-center lg:ml-auto">
             <LinkButton
-              href="/search"
+              href="/search/"
               class:list={[
                 "focus-outline flex rounded-full p-3 hover:bg-paper-2 lg:p-2",
                 { "[&>svg]:stroke-accent": isActive("/search") },
@@ -140,7 +140,7 @@ const navLink =
             SITE.showArchives && (
               <li class="col-span-2 lg:ml-1">
                 <LinkButton
-                  href="/archives"
+                  href="/archives/"
                   class:list={[
                     "pill focus-outline block w-full text-center",
                     { "active-nav": isActive("/archives") },

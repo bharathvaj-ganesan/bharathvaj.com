@@ -16,6 +16,8 @@ export interface Props {
   modDatetime?: Date | null;
   scrollSmooth?: boolean;
   noindex?: boolean;
+  /** JSON-LD for pages that are not blog posts. */
+  structuredData?: Record<string, unknown>;
 }
 
 const {
@@ -29,11 +31,12 @@ const {
   modDatetime,
   scrollSmooth = false,
   noindex = false,
+  structuredData: pageStructuredData,
 } = Astro.props;
 
 const socialImageURL = new URL(ogImage, Astro.url);
 
-const structuredData = pubDatetime && {
+const postStructuredData = pubDatetime && {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: title.replace(` | ${SITE.title}`, ""),
@@ -48,6 +51,8 @@ const structuredData = pubDatetime && {
     },
   ],
 };
+
+const structuredData = pageStructuredData ?? postStructuredData;
 ---
 
 <!doctype html>
@@ -146,8 +151,7 @@ const structuredData = pubDatetime && {
       is:inline
       defer
       src="https://analytics.bharathvaj.com/script.js"
-      data-website-id="62896951-4a9b-4264-a0fc-3f7ce0ddecc1"
-    ></script>
+      data-website-id="62896951-4a9b-4264-a0fc-3f7ce0ddecc1"></script>
   </head>
   <body>
     <slot />

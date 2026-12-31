@@ -10,7 +10,7 @@ tags:
 description: A fake coding challenge on a personal laptop ended with customer metadata leaving through 1Password's own CDN. The attack chain in eight steps, and the gaps it went through.
 ---
 
-1Password published its [technical analysis](https://1password.com/blog/security-incident-technical-analysis-nov-2026) of the November incident I [wrote about earlier](/til/1password-nov-2026-incident). It's one of the most honest RCAs I've read. Each step in the chain went through an ordinary gap, the kind most companies have today.
+1Password published its [technical analysis](https://1password.com/blog/security-incident-technical-analysis-nov-2026) of the November incident I [wrote about earlier](/til/1password-nov-2026-incident/). It's one of the most honest RCAs I've read. Each step in the chain went through an ordinary gap, the kind most companies have today.
 
 <blockquote class="twitter-tweet" data-dnt="true"><p>A TLDR of 1Password's root cause analysis: fake job, malicious coding challenge, pivot to a work device, stolen GitHub token, malicious release to prod.</p>&mdash; <a href="https://x.com/GrahamHelton3/status/2133634107728957557">View on X</a></blockquote>
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>

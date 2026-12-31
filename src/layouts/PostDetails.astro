@@ -1,5 +1,5 @@
 ---
-import { render, type CollectionEntry } from "astro:content";
+import { getCollection, render, type CollectionEntry } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
@@ -7,7 +7,9 @@ import Tag from "@/components/Tag.astro";
 import Datetime from "@/components/Datetime.astro";
 import EditPost from "@/components/EditPost.astro";
 import ShareLinks from "@/components/ShareLinks.astro";
+import Card from "@/components/Card.astro";
 import { getPath } from "@/utils/getPath";
+import getRelatedPosts from "@/utils/getRelatedPosts";
 import { slugifyStr } from "@/utils/slugify";
 import { SITE } from "@/config";
 
@@ -44,7 +46,7 @@ if (typeof initOgImage === "string") {
 
 // Use dynamic OG image if enabled and no remote|local ogImage
 if (!ogImageUrl && SITE.dynamicOgImage) {
-  ogImageUrl = `${getPath(post.id, post.filePath, true, post.data.type)}/index.png`;
+  ogImageUrl = `${getPath(post.id, post.filePath, true, post.data.type)}index.png`;
 }
 
 // Resolve OG image URL (or fallback to default `og.png`)
@@ -63,6 +65,9 @@ const layoutProps = {
   scrollSmooth: true,
 };
 
+// `posts` holds one section only; related posts can come from both
+const relatedPosts = getRelatedPosts(post, await getCollection("blog"));
+
 /* ========== Prev/Next Posts ========== */
 
 const allPosts = posts.map(({ data: { title, type }, id, filePath }) => ({
@@ -80,11 +85,7 @@ const nextPost =
 
 <Layout {...layoutProps}>
   <Header />
-  <main
-    id="main-content"
-    class="frame mt-10 pb-12"
-    data-pagefind-body
-  >
+  <main id="main-content" class="frame mt-10 pb-12" data-pagefind-body>
     <h1 transition:name={slugifyStr(title)} class="text-display-s">
       {title}
     </h1>
@@ -118,6 +119,19 @@ const nextPost =
     </div>
 
     <hr class="rule-hair my-6" aria-hidden="true" />
+
+    {
+      relatedPosts.length > 0 && (
+        <section data-pagefind-ignore class="mb-10">
+          <h2 class="pb-4 text-2xl">Related posts</h2>
+          <ul class="index-list">
+            {relatedPosts.map(related => (
+              <Card variant="h3" showType {...related} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
 
     <!-- Previous/Next Post Buttons -->
     <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -202,7 +216,7 @@ const nextPost =
    *  allowing sharing of sections easily */
   function addHeadingLinks() {
     const headings = Array.from(
-      document.querySelectorAll("h2, h3, h4, h5, h6")
+      document.querySelectorAll("#article :is(h2, h3, h4, h5, h6)")
     );
     for (const heading of headings) {
       heading.classList.add("group");

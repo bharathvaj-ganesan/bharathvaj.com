@@ -22,7 +22,7 @@ Let’s get into action,
 * Now create a `workflows` folder under `.github`. This holds all the action workflows configured for the repository.
 
 <div style="text-align:center">
-  <img src="https://i.imgur.com/Ri53Des.png" width="600" />
+  <img alt="GitHub repository with the .github/workflows folder circled" src="https://i.imgur.com/Ri53Des.png" width="600" />
 </div>
 
 * Create the following `sync-develop.yml` inside workflows folder.
@@ -62,20 +62,20 @@ We are making use of [tretuna/sync-branches](https://github.com/marketplace/acti
  * All set. Let's save these changes and push them to remote `master` branch. Now we can see the action getting triggered under the `Actions` tab of GitHub GUI.
 
 <div style="text-align:center">
-  <img src="https://i.imgur.com/q7LAtmH.png" width="600" />
+  <img alt="GitHub Actions tab showing the Sync Back to Develop workflow in progress" src="https://i.imgur.com/q7LAtmH.png" width="600" />
 </div>
 
 
 * This tiny workflow might run for 1-2 mins. Once done, you can see a PR being raised against `develop`. You can manually merge this PR or have another action [Auto Merge PR](https://github.com/pascalgn/automerge-action) to automatically merge this.
 
 <div style="text-align:center">
-  <img src="https://i.imgur.com/xDytrBp.png" width="600" />
+  <img alt="Pull request opened by github-actions to sync master to develop" src="https://i.imgur.com/xDytrBp.png" width="600" />
 </div>
 
 Crazy Stuff. Now bots can raise PR and merge one based on conditions without manual intervention. 
 
 <div style="text-align:center">
-<img src="https://media.giphy.com/media/eaECZB7V6GACc/giphy.gif"  width="300" />
+<img alt="Homer Simpson pulling a crazy face in front of a wall of writing" src="https://media.giphy.com/media/eaECZB7V6GACc/giphy.gif"  width="300" />
 </div>
 
 We have now successfully automated the workflow. We have merely touched the surface, we can do more with GitHub Actions. Sky is the limit for ideas.
