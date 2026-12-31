@@ -1,9 +1,9 @@
 ---
-title: Why do we need OAuth ?
+title: "Why Do We Need OAuth? The Dropbox Password Problem"
 slug: why-do-we-need-oauth
 draft: false
 pubDatetime: 2025-04-19T11:00:00.000Z
-description: Discover why OAuth is essential in modern app integrations through a real-world example of a PDF editor uploading to Dropbox—highlighting security, delegation, and best practices.
+description: OAuth lets an app do one job in your account without seeing your password. See why that matters, and run the whole flow in one small Node.js file.
 tags:
   - authentication
   - oauth
@@ -12,95 +12,164 @@ tags:
   - security
 ---
 
-There are two perspective here when explaining why do we need [OAuth](https://oauth.net/2/). Lets see the user view first.
+We need [OAuth](https://oauth.net/2/) so an app can do one job in your account without getting your password. You approve the job, the app gets a token that can do only that, and you can cancel it whenever you like.
 
-## User Perspective
+## The problem: an app wants your password
 
-Imagine this: you’re using a slick new PDF editing app that lets you annotate, sign, and compress PDFs. Once you’re done editing, it prompts you:
+Say you're using a PDF editor. You finish signing a document and it asks:
 
-> **“Enter your Dropbox email and password to upload the file.”**
+> **Enter your Dropbox email and password to upload the file.**
 
-Wait, what?
+You wanted to upload one PDF. Here's what you'd really be handing over:
 
-This moment, right here, is exactly **why we need OAuth**.
+- **Everything in your Dropbox.** Tax documents, family photos, all of it. A password has no "upload only" mode.
+- **A copy of your password.** If the PDF app gets hacked, your Dropbox goes with it.
+- **No clean way out.** To cut the app off, you have to change your password everywhere you use it.
 
----
+It's bad for Dropbox too. Every request arrives with your password, so Dropbox can't tell whether you deleted that folder or the PDF app did. With OAuth, each token belongs to one app, so Dropbox can see who did what and block one app without touching the rest.
 
-### The Problem With Asking for Passwords
+## How OAuth fixes it
 
-When an app asks for your Dropbox **username and password**, it’s basically saying:
+1. The PDF app sends you to **Dropbox's own website**.
+2. You log in there, and Dropbox asks if the app may upload files.
+3. You say yes. Dropbox sends you back to the app with a short-lived **code**.
+4. The app swaps that code for an **access token**, which can upload files and nothing else.
 
-> “Trust me with full access to your Dropbox account.”
+The PDF app never sees your password.
 
-Here’s why that’s a terrible idea:
+Why the extra step with a code? The code travels through your browser, where it could leak from the history or a bad extension. So the app also has to prove it's the one that started the login. That proof is called **PKCE** (say "pixy"), and without it a leaked code is useless.
 
-- **No Scope Control**  
-  You just wanted to upload *one PDF*. But now the PDF app has the keys to your entire Dropbox—your tax documents, your family photos, everything.
+## See it work
 
-- **Security Nightmare**  
-  If the app gets hacked, your Dropbox credentials go down with it. It’s like giving a stranger your house keys to water one plant.
+This file plays both sides: a tiny "Dropbox" and the PDF app. It has no dependencies, so save it as `oauth-demo.mjs` and run `node oauth-demo.mjs`. It's for learning, not for production.
 
-- **No Accountability**  
-  Dropbox can't tell if you did something or if a third-party app did. It's all one set of credentials.
+```js
+import http from "node:http";
+import { createHash, randomBytes } from "node:crypto";
 
-- **Bad User Experience**  
-  Now users have to trust every app with their passwords. That’s a security risk, and users start feeling nervous or annoyed.
+const codes = new Map(); // code -> what the user approved
+const tokens = new Map(); // access token -> what it can do
+const random = () => randomBytes(16).toString("hex");
+const sha256 = text => createHash("sha256").update(text).digest("base64url");
 
----
+// "Dropbox": the login page, the token endpoint and the API in one server
+const server = http.createServer((req, res) => {
+  const { pathname, searchParams: q } = new URL(req.url, "http://localhost");
+  const send = (status, body) =>
+    res.writeHead(status).end(JSON.stringify(body));
 
-### OAuth to the Rescue
+  if (pathname === "/authorize") {
+    // A real server shows the login and "Allow this app?" page here
+    const code = random();
+    codes.set(code, {
+      app: q.get("client_id"),
+      scope: q.get("scope"),
+      challenge: q.get("code_challenge"),
+    });
+    return send(200, { code, state: q.get("state") });
+  }
 
-OAuth (Open Authorization) is the protocol that fixes this.
+  if (pathname === "/token") {
+    const grant = codes.get(q.get("code"));
+    codes.delete(q.get("code")); // a code works once
+    if (!grant || sha256(q.get("code_verifier")) !== grant.challenge)
+      return send(400, { error: "invalid_grant" });
+    const access_token = random();
+    tokens.set(access_token, {
+      user: "you",
+      app: grant.app,
+      scope: grant.scope,
+    });
+    return send(200, { access_token, scope: grant.scope });
+  }
 
-Instead of giving away your Dropbox password, the PDF app redirects you to Dropbox itself. You log in **on Dropbox’s own website**, and Dropbox says:
+  const token = tokens.get(req.headers.authorization?.replace("Bearer ", ""));
+  if (!token) return send(401, { error: "invalid_token" });
+  const needed = pathname === "/upload" ? "files.write" : "files.read";
+  if (token.scope !== needed) return send(403, { error: "insufficient_scope" });
+  console.log(`  [dropbox] ${token.app} uploaded a file for ${token.user}`);
+  send(200, { ok: true });
+});
 
-> “This PDF app wants to upload files to your Dropbox. Do you allow it?”
+await new Promise(done => server.listen(0, done));
+const base = `http://localhost:${server.address().port}`;
+const get = async (path, params, token) => {
+  const res = await fetch(`${base}${path}?${new URLSearchParams(params)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  return { status: res.status, ...(await res.json()) };
+};
 
-✅ Yes – and Dropbox gives the app a limited-use **access token** that lets it upload files, nothing more.  
-❌ No – and the app never gets in.
+// The PDF app
+const verifier = random(); // stays in the app
+const state = random();
+const approval = await get("/authorize", {
+  client_id: "pdf-app",
+  scope: "files.write",
+  state,
+  code_challenge: sha256(verifier),
+});
+console.log("state matches: ", approval.state === state);
 
-You never shared your password. The app only gets the permission it *needs*, and Dropbox can revoke that permission anytime.
+const { code } = approval;
+const { access_token } = await get("/token", { code, code_verifier: verifier });
+console.log("upload:        ", (await get("/upload", {}, access_token)).status);
+console.log("read all files:", await get("/files", {}, access_token));
+console.log(
+  "reuse the code:",
+  await get("/token", { code, code_verifier: verifier })
+);
 
----
+// Someone steals the next code, but doesn't have the verifier
+const second = await get("/authorize", {
+  client_id: "pdf-app",
+  scope: "files.write",
+  state,
+  code_challenge: sha256(verifier),
+});
+console.log(
+  "stolen code:   ",
+  await get("/token", { code: second.code, code_verifier: "a-guess" })
+);
 
-### Benefits of OAuth in This Scenario
+tokens.delete(access_token); // you click "Disconnect" in Dropbox
+console.log("after revoke:  ", await get("/upload", {}, access_token));
+server.close();
+```
 
-Let’s revisit the PDF app with OAuth implemented:
+Here's what I got:
 
-- **You stay in control**: You authorize exactly what the app can do.
-- **No password sharing**: Your credentials stay safe.
-- **Better security**: If the PDF app misbehaves, you can revoke its access without changing your Dropbox password.
-- **Granular access**: Dropbox can give the app *upload-only* permission, nothing else.
+```text
+state matches:  true
+  [dropbox] pdf-app uploaded a file for you
+upload:         200
+read all files: { status: 403, error: 'insufficient_scope' }
+reuse the code: { status: 400, error: 'invalid_grant' }
+stolen code:    { status: 400, error: 'invalid_grant' }
+after revoke:   { status: 401, error: 'invalid_token' }
+```
 
-This is **secure delegation**—the whole point of OAuth.
+Each line is something a shared password can't give you:
 
----
+- **Upload works, reading doesn't.** The token was approved for `files.write`, so reading gets a `403`.
+- **A code works once.** Using it again fails.
+- **A stolen code is useless.** Without the verifier that stayed in the app, there's no token.
+- **Disconnecting is instant.** The token stops working, and your password hasn't changed.
 
-### Beyond Dropbox: OAuth Is Everywhere
+## If you're building it
 
-This pattern powers almost every secure integration you see today:
+Don't write your own OAuth server. Use a provider or a well-tested library, and check it against the current [security guidance, RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html):
 
-- Google Sign-In
-- Connect to Slack
-- Share to Twitter
-- GitHub integrations
-- Zoom + Calendar syncing
+- **Use the authorization code flow with PKCE.** PKCE is required for mobile and browser apps, and recommended for server apps.
+- **Skip the implicit flow.** It sends the token through the browser, and the RFC advises against it.
+- **Never use the password grant.** It's the PDF app problem all over again, and the RFC bans it.
+- **Check `state` when the user comes back.** It confirms the response belongs to the login you started.
+- **Ask for the smallest scope.** If you only upload, don't ask to read.
 
-You’re not giving your password to every third-party tool. You’re authorizing specific, limited actions through OAuth.
+## OAuth isn't login
 
----
+OAuth answers "what may this app do?" It doesn't answer "who is this person?" The "Sign in with Google" button uses OpenID Connect, a layer on top of OAuth. I've covered that in [SSO vs OAuth vs OpenID Connect](/posts/sso-vs-oauth/).
 
-## API Developer Perspective
+Machines can skip passwords too. You can let GitHub Actions [assume an AWS role](/posts/create-iam-role-with-github-web-identity-provider/) with a short-lived token, so there's no AWS key sitting in your repo.
 
-For the API developer, it will difficult to differentiate the login requests. Is it coming from the real user or from a third party application. It will be a bloody nightmare.
-
----
-
-## Final Thoughts
-
-OAuth exists because **trusting every app with your passwords doesn’t scale**. It’s risky, clumsy, and unnecessary in 2025.
-
-Next time an app asks for your Dropbox password, close that tab and run.
-
-And if you’re building an app?
-**Use OAuth. Your users will thank you—and so will their data.**
+So next time an app asks for your Dropbox password, close the tab.
