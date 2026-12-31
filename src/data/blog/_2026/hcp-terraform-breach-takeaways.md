@@ -1,5 +1,5 @@
 ---
-title: "HCP Terraform Is Down: Takeaways from the HashiCorp Breach"
+title: "Takeaways from the HashiCorp Breach"
 pubDatetime: 2026-12-12T00:00:00Z
 type: other
 tags:

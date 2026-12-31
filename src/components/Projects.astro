@@ -1,0 +1,62 @@
+---
+const projects = [
+  {
+    title: "Bloodnote",
+    href: "https://github.com/bharathvaj-ganesan/bloodnote",
+    logo: "/assets/projects/bloodnote.svg",
+    tagline: "A native Mac scratchpad in Blood",
+    description:
+      "A shortcut away for throwaway notes, with math, checklists and timers built in. I built it as an open-source take on Antinote.",
+  },
+  {
+    title: "blood-gateway",
+    href: "https://github.com/bharathvaj-ganesan/blood-gateway",
+    logo: "/assets/projects/blood-gateway.svg",
+    tagline: "A self-hosted AI gateway in Blood",
+    description:
+      "One place for OpenAI, Anthropic, Gemini and OpenRouter, with a separate key and budget for each person or tool. I built it to use with my own AI tools and share with my family.",
+  },
+  {
+    title: "Vacate",
+    href: "https://github.com/bharathvaj-ganesan/vacate",
+    logo: "/assets/projects/vacate.svg",
+    tagline: "Log out of all your accounts at once",
+    description:
+      "Signs you out of dozens of sites with one click, or only the ones you pick. I built it for the times you use a computer that isn’t yours.",
+  },
+];
+---
+
+<section id="projects">
+  <div class="flex items-baseline justify-between gap-4 pb-4">
+    <h2 class="text-2xl">Projects</h2>
+  </div>
+  <ul class="index-list">
+    {
+      projects.map(({ title, href, logo, tagline, description }) => (
+        <li class="flex items-start gap-4 py-5 sm:gap-5">
+          <img
+            src={logo}
+            alt=""
+            width="48"
+            height="48"
+            loading="lazy"
+            class="size-12 shrink-0"
+          />
+          <div class="min-w-0">
+            <a
+              {href}
+              target="_blank"
+              rel="noopener"
+              class="inline-block after:absolute after:inset-0"
+            >
+              <h3 class="text-lg leading-snug font-medium text-ink">{title}</h3>
+            </a>
+            <p class="mt-0.5 text-ink-2">{tagline}</p>
+            <p class="mt-1 max-w-[62ch] text-muted">{description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
