@@ -76,6 +76,14 @@ const navLink =
           </li>
           <li class="col-span-2">
             <a
+              href="/projects"
+              class:list={[navLink, { "active-nav": isActive("/projects") }]}
+            >
+              Projects
+            </a>
+          </li>
+          <li class="col-span-2">
+            <a
               href="/talks"
               class:list={[navLink, { "active-nav": isActive("/talks") }]}
             >

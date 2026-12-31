@@ -1,0 +1,19 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Main from "@/layouts/Main.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Projects from "@/components/Projects.astro";
+import { SITE } from "@/config";
+---
+
+<Layout
+  title={`Projects | ${SITE.title}`}
+  description="Open-source projects by Bharathvaj Ganesan, including a native Mac scratchpad, a self-hosted AI gateway and a one-click logout tool."
+>
+  <Header />
+  <Main pageTitle="Projects" pageDesc="Open-source things I’ve built.">
+    <Projects listOnly />
+  </Main>
+  <Footer />
+</Layout>
