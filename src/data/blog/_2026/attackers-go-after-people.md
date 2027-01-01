@@ -27,8 +27,6 @@ Zoho says the data inside your Zoho apps, your passwords and tokens, and card an
 
 We don't know yet how the two were tricked, when it happened, or how many customers are on the list.
 
-**If you're a Zoho customer,** watch out for the next scam. Someone who knows your plan, your renewal and your last invoice can write a very convincing email. Zoho's advice is to ignore any message or call asking you to pay into a different bank account, and it says it will never ask for your password or a one-time code. Send the notice to whoever pays the bills at your company.
-
 ## Google: an employee credential, and not much else
 
 [Google says](https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/) someone got into a testing environment on December 24 and 25 and copied code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon. The way in was "a vulnerability involving an employee credential".
