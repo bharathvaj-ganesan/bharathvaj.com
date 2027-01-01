@@ -1,0 +1,177 @@
+---
+import { getCollection } from "astro:content";
+import getSortedPosts from "@/utils/getSortedPosts";
+
+/** Weeks shown, ending with the current week. Columns run Sunday to Saturday. */
+const WEEKS = 53;
+const DAY_MS = 86_400_000;
+
+const toKey = (date: Date) => date.toISOString().slice(0, 10);
+const formatDay = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+// Count published posts per UTC day.
+const posts = getSortedPosts(await getCollection("blog"));
+const counts = new Map<string, number>();
+for (const { data } of posts) {
+  const key = toKey(data.pubDatetime);
+  counts.set(key, (counts.get(key) ?? 0) + 1);
+}
+
+const today = new Date();
+today.setUTCHours(0, 0, 0, 0);
+// First cell: the Sunday that starts the oldest of the WEEKS columns.
+const start = new Date(
+  today.getTime() - (WEEKS - 1) * 7 * DAY_MS - today.getUTCDay() * DAY_MS
+);
+
+type Cell = { empty: true } | { empty: false; level: number; title: string };
+
+// Column-major order: each week is one column of seven days, so the grid can auto-flow by column.
+const cells: Cell[] = [];
+const months: { week: number; name: string }[] = [];
+let total = 0;
+let activeDays = 0;
+
+for (let week = 0; week < WEEKS; week++) {
+  const sunday = new Date(start.getTime() + week * 7 * DAY_MS);
+  const previousSunday = new Date(sunday.getTime() - 7 * DAY_MS);
+  const lastLabel = months.at(-1);
+  if (
+    sunday.getUTCMonth() !== previousSunday.getUTCMonth() &&
+    (!lastLabel || week - lastLabel.week >= 3)
+  ) {
+    months.push({
+      week,
+      name: sunday.toLocaleString("en-US", { month: "short", timeZone: "UTC" }),
+    });
+  }
+
+  for (let day = 0; day < 7; day++) {
+    const date = new Date(start.getTime() + (week * 7 + day) * DAY_MS);
+    if (date.getTime() > today.getTime()) {
+      cells.push({ empty: true });
+      continue;
+    }
+    const count = counts.get(toKey(date)) ?? 0;
+    total += count;
+    if (count > 0) activeDays++;
+    cells.push({
+      empty: false,
+      level: Math.min(count, 4),
+      title:
+        count > 0
+          ? `${count} post${count === 1 ? "" : "s"} on ${formatDay(date)}`
+          : `No posts on ${formatDay(date)}`,
+    });
+  }
+}
+
+const summary = `${total} post${total === 1 ? "" : "s"} in the last year`;
+const detail = `${total} post${total === 1 ? "" : "s"} across ${activeDays} day${activeDays === 1 ? "" : "s"} in the last year`;
+---
+
+<section
+  id="writing-activity"
+  class="frame mt-20 mb-28"
+  aria-labelledby="writing-activity-heading"
+>
+  <div class="flex items-baseline justify-between gap-4 pb-4">
+    <h2 id="writing-activity-heading" class="text-2xl">Writing activity</h2>
+    <p class="byline">{summary}</p>
+  </div>
+
+  <div class="overflow-x-auto pb-2">
+    <div class="w-max">
+      <div class="month-row" aria-hidden="true">
+        {
+          months.map(({ week, name }) => (
+            <span style={`grid-column: ${week + 1}`}>{name}</span>
+          ))
+        }
+      </div>
+      <div class="grid" role="img" aria-label={detail}>
+        {
+          cells.map(cell =>
+            cell.empty ? (
+              <span class="cell is-empty" aria-hidden="true" />
+            ) : (
+              <span
+                class="cell"
+                data-level={cell.level}
+                title={cell.title}
+                aria-hidden="true"
+              />
+            )
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="legend byline" aria-hidden="true">
+    <span>Less</span>
+    {[0, 1, 2, 3, 4].map(level => <span class="cell" data-level={level} />)}
+    <span>More</span>
+  </div>
+</section>
+
+<style>
+  .month-row,
+  .grid {
+    display: grid;
+    gap: 3px;
+  }
+
+  .month-row {
+    grid-template-columns: repeat(53, 11px);
+    margin-bottom: 6px;
+    font: 400 var(--text-xs) / 1.4 var(--font-outlier);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .grid {
+    grid-template-rows: repeat(7, 11px);
+    grid-auto-flow: column;
+    grid-auto-columns: 11px;
+  }
+
+  .cell {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--color-grid);
+  }
+
+  .cell[data-level="1"] {
+    background: color-mix(in srgb, var(--color-accent) 30%, var(--color-grid));
+  }
+  .cell[data-level="2"] {
+    background: color-mix(in srgb, var(--color-accent) 55%, var(--color-grid));
+  }
+  .cell[data-level="3"] {
+    background: color-mix(in srgb, var(--color-accent) 80%, var(--color-grid));
+  }
+  .cell[data-level="4"] {
+    background: var(--color-accent);
+  }
+
+  .cell.is-empty {
+    background: transparent;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 12px;
+  }
+</style>

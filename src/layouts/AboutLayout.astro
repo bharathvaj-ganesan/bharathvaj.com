@@ -5,6 +5,7 @@ import Breadcrumb from "@/components/Breadcrumb.astro";
 import Layout from "./Layout.astro";
 import { SITE } from "@/config";
 import Socials from "@/components/Socials.astro";
+import BlogActivity from "@/components/BlogActivity.astro";
 
 export interface Props {
   frontmatter: {
@@ -41,7 +42,7 @@ const { frontmatter } = Astro.props;
       </h1>
     </header>
     <div
-      class="frame mb-28 lg:grid lg:grid-cols-[minmax(0,36rem)_clamp(15rem,25vw,23rem)] lg:items-start lg:justify-between lg:gap-10"
+      class="frame lg:grid lg:grid-cols-[minmax(0,36rem)_clamp(15rem,25vw,23rem)] lg:items-start lg:justify-between lg:gap-10"
     >
       <section id="about" class="prose max-w-none prose-img:border-0">
         <slot />
@@ -62,6 +63,7 @@ const { frontmatter } = Astro.props;
         </figcaption>
       </figure>
     </div>
+    <BlogActivity />
   </main>
   <Footer />
 </Layout>
