@@ -2,78 +2,94 @@
 import { getCollection } from "astro:content";
 import getSortedPosts from "@/utils/getSortedPosts";
 
-/** Weeks shown, ending with the current week. Columns run Sunday to Saturday. */
-const WEEKS = 53;
-const DAY_MS = 86_400_000;
+/** Calendar years shown: the current year and the two before it. */
+const YEARS = 3;
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
-const toKey = (date: Date) => date.toISOString().slice(0, 10);
-const formatDay = (date: Date) =>
-  date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const today = new Date();
+const currentYear = today.getUTCFullYear();
+const currentMonth = today.getUTCMonth();
+const years = Array.from(
+  { length: YEARS },
+  (_, i) => currentYear - YEARS + 1 + i
+);
 
-// Count published posts per UTC day.
+// Count published posts per UTC year and month.
 const posts = getSortedPosts(await getCollection("blog"));
 const counts = new Map<string, number>();
 for (const { data } of posts) {
-  const key = toKey(data.pubDatetime);
+  const date = data.pubDatetime;
+  const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
   counts.set(key, (counts.get(key) ?? 0) + 1);
 }
 
-const today = new Date();
-today.setUTCHours(0, 0, 0, 0);
-// First cell: the Sunday that starts the oldest of the WEEKS columns.
-const start = new Date(
-  today.getTime() - (WEEKS - 1) * 7 * DAY_MS - today.getUTCDay() * DAY_MS
+/** Shade 0 to 4, so busy months stand out without a linear scale. */
+const levelFor = (count: number) => {
+  if (count === 0) return 0;
+  if (count <= 2) return 1;
+  if (count <= 5) return 2;
+  if (count <= 9) return 3;
+  return 4;
+};
+
+type Cell =
+  | { future: true }
+  | { future: false; count: number; level: number; title: string };
+
+// Months in date order, so "neighbour" means the month before or after.
+const timeline = years.flatMap(year =>
+  MONTHS.map((_, month) => counts.get(`${year}-${month}`) ?? 0)
 );
 
-type Cell = { empty: true } | { empty: false; level: number; title: string };
+// Shading only: a burst of posts tints the months around it, up to three months
+// either side, fading with distance. The numbers shown stay exact. Future months
+// have no cells and count as 0, so the spread never reaches them.
+const SPREAD_WEIGHTS = [0.3, 0.2, 0.1]; // for 1, 2 and 3 months away
+const shadeAt = (index: number) =>
+  SPREAD_WEIGHTS.reduce(
+    (shade, weight, i) =>
+      shade +
+      weight *
+        ((timeline[index - (i + 1)] ?? 0) + (timeline[index + (i + 1)] ?? 0)),
+    timeline[index]
+  );
 
-// Column-major order: each week is one column of seven days, so the grid can auto-flow by column.
-const cells: Cell[] = [];
-const months: { week: number; name: string }[] = [];
-let total = 0;
-let activeDays = 0;
-
-for (let week = 0; week < WEEKS; week++) {
-  const sunday = new Date(start.getTime() + week * 7 * DAY_MS);
-  const previousSunday = new Date(sunday.getTime() - 7 * DAY_MS);
-  const lastLabel = months.at(-1);
-  if (
-    sunday.getUTCMonth() !== previousSunday.getUTCMonth() &&
-    (!lastLabel || week - lastLabel.week >= 3)
-  ) {
-    months.push({
-      week,
-      name: sunday.toLocaleString("en-US", { month: "short", timeZone: "UTC" }),
-    });
-  }
-
-  for (let day = 0; day < 7; day++) {
-    const date = new Date(start.getTime() + (week * 7 + day) * DAY_MS);
-    if (date.getTime() > today.getTime()) {
-      cells.push({ empty: true });
-      continue;
+const rows = years.map((year, row) => {
+  const cells: Cell[] = MONTHS.map((name, month) => {
+    if (year > currentYear || (year === currentYear && month > currentMonth)) {
+      return { future: true };
     }
-    const count = counts.get(toKey(date)) ?? 0;
-    total += count;
-    if (count > 0) activeDays++;
-    cells.push({
-      empty: false,
-      level: Math.min(count, 4),
-      title:
-        count > 0
-          ? `${count} post${count === 1 ? "" : "s"} on ${formatDay(date)}`
-          : `No posts on ${formatDay(date)}`,
-    });
-  }
-}
+    const count = counts.get(`${year}-${month}`) ?? 0;
+    return {
+      future: false,
+      count,
+      level: levelFor(shadeAt(row * 12 + month)),
+      title: `${name} ${year}: ${count} post${count === 1 ? "" : "s"}`,
+    };
+  });
+  return { year, cells };
+});
 
-const summary = `${total} post${total === 1 ? "" : "s"} in the last year`;
-const detail = `${total} post${total === 1 ? "" : "s"} across ${activeDays} day${activeDays === 1 ? "" : "s"} in the last year`;
+const total = rows.reduce(
+  (sum, { cells }) =>
+    sum +
+    cells.reduce((rowSum, cell) => rowSum + (cell.future ? 0 : cell.count), 0),
+  0
+);
+const summary = `${total} post${total === 1 ? "" : "s"} in the last ${YEARS} years`;
 ---
 
 <section
@@ -86,32 +102,43 @@ const detail = `${total} post${total === 1 ? "" : "s"} across ${activeDays} day$
     <p class="byline">{summary}</p>
   </div>
 
-  <div class="overflow-x-auto pb-2">
-    <div class="w-max">
-      <div class="month-row" aria-hidden="true">
-        {
-          months.map(({ week, name }) => (
-            <span style={`grid-column: ${week + 1}`}>{name}</span>
-          ))
-        }
-      </div>
-      <div class="grid" role="img" aria-label={detail}>
-        {
-          cells.map(cell =>
-            cell.empty ? (
-              <span class="cell is-empty" aria-hidden="true" />
+  <div
+    class="months"
+    role="img"
+    aria-label={`Posts per month, ${years[0]} to ${years[years.length - 1]}. ${summary}.`}
+  >
+    <span aria-hidden="true"></span>
+    {
+      MONTHS.map(name => (
+        <span class="month-label" aria-hidden="true">
+          {name}
+        </span>
+      ))
+    }
+
+    {
+      rows.map(({ year, cells }) => (
+        <>
+          <span class="year-label" aria-hidden="true">
+            {year}
+          </span>
+          {cells.map(cell =>
+            cell.future ? (
+              <span class="cell is-future" aria-hidden="true" />
             ) : (
               <span
                 class="cell"
                 data-level={cell.level}
                 title={cell.title}
                 aria-hidden="true"
-              />
+              >
+                {cell.count > 0 ? cell.count : ""}
+              </span>
             )
-          )
-        }
-      </div>
-    </div>
+          )}
+        </>
+      ))
+    }
   </div>
 
   <div class="legend byline" aria-hidden="true">
@@ -122,32 +149,37 @@ const detail = `${total} post${total === 1 ? "" : "s"} across ${activeDays} day$
 </section>
 
 <style>
-  .month-row,
-  .grid {
+  .months {
     display: grid;
-    gap: 3px;
+    grid-template-columns: auto repeat(12, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
   }
 
-  .month-row {
-    grid-template-columns: repeat(53, 11px);
-    margin-bottom: 6px;
+  .month-label,
+  .year-label {
     font: 400 var(--text-xs) / 1.4 var(--font-outlier);
     color: var(--color-muted);
+  }
+
+  .month-label {
+    text-align: center;
+  }
+
+  .year-label {
+    padding-right: 8px;
     white-space: nowrap;
   }
 
-  .grid {
-    grid-template-rows: repeat(7, 11px);
-    grid-auto-flow: column;
-    grid-auto-columns: 11px;
-  }
-
   .cell {
-    display: block;
-    width: 11px;
-    height: 11px;
-    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    border-radius: 4px;
     background: var(--color-grid);
+    font: 500 var(--text-sm) / 1 var(--font-body);
+    color: var(--color-ink-2);
   }
 
   .cell[data-level="1"] {
@@ -158,13 +190,16 @@ const detail = `${total} post${total === 1 ? "" : "s"} across ${activeDays} day$
   }
   .cell[data-level="3"] {
     background: color-mix(in srgb, var(--color-accent) 80%, var(--color-grid));
+    color: var(--color-ink);
   }
   .cell[data-level="4"] {
     background: var(--color-accent);
+    color: var(--color-accent-ink);
   }
 
-  .cell.is-empty {
+  .cell.is-future {
     background: transparent;
+    border: 1px dashed var(--color-rule);
   }
 
   .legend {
@@ -173,5 +208,11 @@ const detail = `${total} post${total === 1 ? "" : "s"} across ${activeDays} day$
     justify-content: flex-end;
     gap: 4px;
     margin-top: 12px;
+  }
+
+  .legend .cell {
+    min-height: 11px;
+    width: 11px;
+    border-radius: 2px;
   }
 </style>
